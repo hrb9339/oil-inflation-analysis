@@ -1,4 +1,4 @@
-iso3,country,first,last,calendar_rows,observed_monthly_outcomes
+iso3,country,first,last,calendar_rows,observed_outcomes
 USA,United States,2000-01-01,2026-10-01,322,320
 CHN,China,2000-01-01,2026-10-01,322,322
 JPN,Japan,2000-01-01,2026-10-01,322,322

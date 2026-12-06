@@ -18,8 +18,20 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT/'.local-archive/final-model-cache'
 CACHE.mkdir(parents=True, exist_ok=True)
 
+MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+
 def specification(frame, adjusted=True, oil=True):
-    X, names, scales = design(frame, adjusted)
+    """Index-encoded month intercepts: mu_t = alpha[month_idx_t] + beta*T_t (+ gamma*C_t).
+
+    Each calendar month gets its own intercept alpha_m ~ N(0, 0.5^2), selected by the
+    integer month index (0-11); multiplying the one-hot rows by the coefficient vector is
+    identical to indexing alpha[month_idx]. No reference month and no contrasts.
+    """
+    month_idx = frame.month.to_numpy() - 1
+    X = np.column_stack([np.eye(12)[month_idx], frame['T'].to_numpy()]
+                        + ([frame['C'].to_numpy()] if adjusted else []))
+    names = [f'alpha_{m}' for m in MONTHS] + ['beta'] + (['gamma'] if adjusted else [])
+    scales = np.array([.5]*12 + [.3] + ([.5] if adjusted else []))
     if not oil:
         keep = [j for j,name in enumerate(names) if name != 'beta']
         X, scales = X[:,keep], scales[keep]
@@ -155,7 +167,8 @@ def simulation_data(family='student',seed=81):
     for j in range(1,n): C[j]=.6*C[j-1]+rng.normal(0,.5)
     frame['C'] = C; frame['T'] = .8*C+rng.normal(0,.7,n)
     X,_,_ = specification(frame)
-    truth = np.r_[.2,.15,.25,np.linspace(-.15,.15,11)]
+    # Month intercepts (Jan..Dec), then beta and gamma, matching specification().
+    truth = np.r_[.2+.15*np.sin(2*np.pi*np.arange(12)/12),.15,.25]
     noise = (rng.standard_t(5,n) if family=='student' else rng.normal(size=n))*.15
     residual = np.empty(n); residual[0]=noise[0]/np.sqrt(1-.4**2)
     for j in range(1,n): residual[j]=.4*residual[j-1]+noise[j]

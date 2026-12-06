@@ -16,7 +16,7 @@ The DAG is C→T, C→Y, T→Y. Consistency, overlap, adequate temporal structur
 
 ## Measurement and model
 
-All countries use national all-items unadjusted CPI and 11 orthonormal month contrasts. US/China use OECD COICOP 1999; Japan/Canada use COICOP 2018, with no within-country splicing. Brent is nominal USD exposure; IGREA is a shipping-based proxy, not GDP growth. Revised reference-month snapshots are not real-time vintages.
+All countries use national all-items unadjusted CPI with index-encoded month intercepts (one intercept per calendar month, selected by month index). US/China use OECD COICOP 1999; Japan/Canada use COICOP 2018, with no within-country splicing. Brent is nominal USD exposure; IGREA is a shipping-based proxy, not GDP growth. Revised reference-month snapshots are not real-time vintages.
 
 Gaussian and Student-t AR1 regressions retain/omit only C for the adjustment comparison. Stable AR2, multiplicative seasonal AR, and nu=3/5/10 provide sensitivities. Established monthly-unit priors are retained. Every family conditions on the same first 13 observed months, avoiding an unsupported stationary Student-t initial density.
 

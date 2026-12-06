@@ -29,16 +29,25 @@ if args.target == 'exploratory':
         nbformat.v4.new_code_cell((root / 'analysis/model.py').read_text(encoding='utf-8')),
     ]
 else:
+    # Keep the PDF within the 20-page limit: list only the computational model itself
+    # (design matrix with index-encoded months, and the sampler). The rest is in the repository.
+    robust = (root / 'analysis/robust_model.py').read_text(encoding='utf-8')
+    design_source = robust[robust.index('MONTHS = '):robust.index('def point_loglik')].rstrip()
+    sampler_source = (root / 'analysis/combined_sampler.py').read_text(encoding='utf-8').rstrip()
     cells.append(nbformat.v4.new_markdown_cell(
-        '## Appendix. Computational implementation\n\n'
-        'The following source is included for code-inclusive exports and review. '
-        'It is imported by the executed analysis above; these listings do not refit models.'))
-    for module in ['analysis/data.py','analysis/model.py','analysis/robust_model.py',
-                   'analysis/extension_model.py','analysis/compiled_sampler.py','analysis/latest_data.py',
-                   'analysis/combined_sampler.py','analysis/combined_model.py','analysis/combined_analysis.py']:
-        cells.append(nbformat.v4.new_markdown_cell(
-            '### '+module+'\n\n```python\n'+(root/module).read_text(encoding='utf-8')+'\n```',
-            metadata={'tags':['implementation-appendix']}))
+        '## Appendix. Computational model code\n\n'
+        'The design matrix (index-encoded month intercepts) and the sampler used for every fit above. '
+        'Data preparation, fitting wrappers and the evaluation suite are in `analysis/` in the repository.\n\n'
+        '### analysis/robust_model.py: design matrix\n\n```python\n' + design_source + '\n```\n\n'
+        '### analysis/combined_sampler.py: sampler\n\n```python\n' + sampler_source + '\n```',
+        metadata={'tags': ['implementation-appendix']}))
+    cells.append(nbformat.v4.new_markdown_cell(
+        '## Group participation summary\n\n'
+        '**TODO (group): replace each row with what that member actually did before submitting.**\n\n'
+        '| Member | Contributions |\n|---|---|\n'
+        '| Sunidhi Suri (ss21743) | TODO |\n'
+        '| Omkar Gadute (org2029) | TODO |\n'
+        '| Hriday Badani (hrb9339) | TODO |'))
 notebook = nbformat.v4.new_notebook(cells=cells, metadata={
     'kernelspec': {'display_name': 'Python (Oil Inflation Project)', 'language': 'python', 'name': args.kernel}
 })
