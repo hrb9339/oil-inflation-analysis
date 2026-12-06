@@ -30,6 +30,17 @@ Choose **Python (Oil Inflation Project)** and open `notebooks/final_project.ipyn
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
+On macOS or Linux, the equivalent steps are:
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m ipykernel install --user --name oil-inflation --display-name "Python (Oil Inflation Project)"
+.venv/bin/python -m analysis.combined_analysis
+.venv/bin/python scripts/build_notebook.py
+.venv/bin/python -m unittest discover -s tests -v
+```
+
 Precomputation is optional; the notebook fits models itself. The first run compiles and samples; unchanged runs reuse a content-addressed cache in `.local-archive/combined-model-cache/`. Every retained parameter and latent outcome must pass R-hat and effective-sample-size checks. Saved snapshots make notebook execution independent of network access.
 
 To deliberately fetch newer releases, run `.\.venv\Scripts\python.exe scripts/download_latest.py`, inspect the availability/missingness audit, and review the notebook's frozen October 2026 endpoint before rebuilding. The older `download_data.py --refresh` retains the historical OECD query cutoff and is not the current-data workflow.
