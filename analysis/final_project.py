@@ -251,7 +251,7 @@ for iso,g in groups.items():
 estimates=pd.DataFrame(estimate_rows);diagnostics=pd.concat(diagnostic_tables,ignore_index=True)
 estimates.to_csv(OUT/'country_estimates.csv',index=False);diagnostics.to_csv(OUT/'main_sampling_diagnostics.csv',index=False)
 assert diagnostics.sampling_pass.all()
-display(estimates.round(4))
+display(estimates.round(dict.fromkeys(estimates.select_dtypes('number').columns,4)))
 display(diagnostics.groupby(['iso3','family','adjusted']).agg(max_Rhat=('r_hat','max'),min_bulk_ESS=('ess_bulk','min'),min_tail_ESS=('ess_tail','min')))
 fig,axes=plt.subplots(1,2,figsize=(12,4),sharex=True,sharey=True)
 for ax,family in zip(axes,['gaussian','student']):
@@ -270,7 +270,7 @@ axes[0].set_yticks(range(4),list(COUNTRIES.values()));axes[0].legend();save_figu
 # %%
 analysis=run_combined()
 checks=analysis['innovation_checks'];predictive=analysis['predictive_checks']
-display(checks.round(4));display(predictive.round(4))
+display(checks.round(dict.fromkeys(checks.select_dtypes('number').columns,4)));display(predictive.round(dict.fromkeys(predictive.select_dtypes('number').columns,4)))
 fig,axes=plt.subplots(2,2,figsize=(12,7),sharex=True)
 for ax,(iso,g) in zip(axes.flat,groups.items()):
     mu,rep=analysis['replicated'][(iso,'student')]
