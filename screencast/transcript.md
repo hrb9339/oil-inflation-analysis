@@ -199,7 +199,7 @@ Gaussian errors miss three of twelve checks, while Student-t misses one in this 
 
 **Slide 27 ? Pre/post-2020 stability table**
 
-Finally, we refit the adjusted Student-t model in two calendar slices. The later slice has 82 months. The first 13 provide conditioning history, so the likelihood starts in February 2021. 
+Finally, we refit the adjusted Student-t model in two calendar slices. The later slice has 82 months. The first 13 provide conditioning history, so the likelihood starts in February 2021.
 
 **Slide 28 ? Stability interpretation**
 
