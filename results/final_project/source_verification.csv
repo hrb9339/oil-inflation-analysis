@@ -1,5 +1,0 @@
-file,verified,recorded_retrieval_utc,url
-brent_direct.csv,True,2026-11-13T23:55:19.575411+00:00,https://fred.stlouisfed.org/graph/fredgraph.csv?id=MCOILBRENTEU
-igrea.csv,True,2026-11-14T00:06:53.414178+00:00,https://fred.stlouisfed.org/graph/fredgraph.csv?id=IGREA
-oecd_country_cpi_1999.csv,True,2026-11-14T00:29:34.173855+00:00,"https://sdmx.oecd.org/public/rest/v1/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/USA+CHN+JPN+CAN+GBR+DEU+FRA+ITA+ESP+KOR+IND+BRA+MEX+ZAF+AUS+NOR+CHE.M.N.CPI.IX._T.N+S._Z?startPeriod=1999-01&endPeriod=2024-12&format=csvfile"
-oecd_country_cpi_2018.csv,True,2026-11-14T00:29:36.588972+00:00,"https://sdmx.oecd.org/public/rest/v1/data/OECD.SDD.TPS,DSD_PRICES_COICOP2018@DF_PRICES_C2018_ALL,1.0/USA+CHN+JPN+CAN+GBR+DEU+FRA+ITA+ESP+KOR+IND+BRA+MEX+ZAF+AUS+NOR+CHE.M.N.CPI.IX._T.N+S._Z?startPeriod=1999-01&endPeriod=2024-12&format=csvfile"

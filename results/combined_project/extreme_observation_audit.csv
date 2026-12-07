@@ -1,9 +1,0 @@
-country,event,date,monthly_inflation,action
-United States,minimum,2008-11-01,-1.9152944925748372,retained
-United States,maximum,2022-06-01,1.3736308290113408,retained
-China,minimum,2000-03-01,-1.3888769056283445,retained
-China,maximum,2008-02-01,2.599997807065635,retained
-Japan,minimum,2008-11-01,-0.8027557322373924,retained
-Japan,maximum,2014-04-01,2.105266398584238,retained
-Canada,minimum,2008-10-01,-1.0371683723812142,retained
-Canada,maximum,2022-03-01,1.4305137761959852,retained
