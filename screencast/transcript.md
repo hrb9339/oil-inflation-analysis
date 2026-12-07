@@ -131,10 +131,7 @@ R-hat below 1.01 and effective sample sizes above 400.
 Before using real data, we tested the model on simulated data where we know the answer: 300 months with beta
 0.15, gamma 0.25, sigma 0.15, phi 0.4, and C confounding T.
 
-When the model adjusts for C, beta is 0.154 with a 95 percent interval of 0.128 to 0.184, which covers the true
-0.15. All twelve month intercepts and gamma, sigma and phi are recovered too, as the posterior plots show. When we
-leave C out, beta becomes 0.215 and the interval excludes 0.15. That is exactly the omitted-confound bias our DAG
-predicts.
+When the model adjusts for C, beta is 0.155 with a 95 percent credible interval of 0.127 to 0.183. That interval covers the true value of 0.15, and all twelve month intercepts are covered. When we leave C out, beta rises to 0.215 and its interval excludes 0.15. That illustrates omitted-confound bias in this simulated system.
 
 Now Sunidhi will show what we found on the real data.
 
@@ -148,12 +145,7 @@ Now Sunidhi will show what we found on the real data.
 Hi, I'm Sunidhi Suri, and I'll present our results.
 
 We fit each country four ways: Student-t or Gaussian errors, with or without the confound, so sixteen models.
-Before looking at any estimates, we checked that the sampler worked. R-hat compares the four chains: if they
-explored the same posterior it is close to 1, and we require it to be below 1.01. The effective sample size
-tells us how many independent draws the chains are worth, and we require more than 400. Every fit passed. The
-worst R-hat across all fits is 1.005, and every effective sample size is above 2,400. The trace plots for the US
-model show the four chains overlapping for beta, gamma and the two missing US values, which is what good mixing
-looks like.
+Before interpreting the estimates, we checked how well the four chains explored the posterior. We require R-hat below 1.01 and bulk and tail effective sample sizes above 400. All 26 fits pass these checks in the verified run, including the simulated and subperiod fits, and there are zero divergences. The US trace plots show overlapping chains for beta, gamma and the two missing inflation values.
 
 *[Scroll to the estimates table and the coefficient plot.]*
 
@@ -167,38 +159,26 @@ for both error models: the estimates barely move when C is added.
 ### Section 8: Model checks
 *[Scroll to the PSIS-LOO table.]*
 
-Next we compared the Student-t and Gaussian models with PSIS-LOO, using `az.compare`. It estimates out-of-sample
-predictive accuracy, and higher is better. Student-t errors are preferred in all four countries. The gain is clear
-for the US, a difference of 19.4, about three standard errors. Japan's is large but uncertain, because of the 2014
-tax month, and for China and Canada the difference is within about one standard error.
+Next we used PSIS-LOO to compare the log densities of individual AR transitions. An omitted outcome can still appear as the lag in the following transition. We would need chronological validation to evaluate forecasts of future months. Student-t has a higher score in all four countries. The gap is clearest in the US at 19.3, with a paired standard error of 6.8. China and Canada show small differences relative to uncertainty. Japan has a wide uncertainty estimate and one high Pareto-k value for the Gaussian fit.
 
 *[Scroll to the posterior predictive plot and table.]*
 
-For the posterior predictive check, we drew replicated data from each fitted model and compared them with what we
-observed. If the model is reasonable, the real data should look like a typical replicated dataset. The red line follows the seasonal swings, and the 95 percent band contains almost all observed months,
-except the sharpest one-off shocks. In the table, the Gaussian model fails to reproduce 3 of 12 statistics, the
-minimum, maximum or SD, while the Student-t model reproduces all of them.
+For the conditional posterior predictive check, we draw inflation given the preceding observed month and compare the draws with the data. We check the minimum, maximum and standard deviation in each country. Gaussian errors miss three of twelve checks, while Student-t misses one in this run. The counts can vary with the Monte Carlo draws.
 
 *[Scroll to the stability table.]*
 
-Finally, we refit the main model before and from 2020. Beta is smaller from 2020 onward in every country, for
-example 0.131 to 0.051 in the US, and the recent intervals include zero. That period has only 82 months, so it's
-uncertain, but the relationship does not look constant over time.
+Finally, we refit the adjusted Student-t model in two calendar slices. The later slice has 82 months. The first 13 provide conditioning history, so the likelihood starts in February 2021. The later posterior means are smaller in each country, including a change from 0.131 to 0.051 in the US. The intervals are wide, and China's lower endpoint is close to zero. This suggests possible variation over time. A formal structural-break test would require a different model.
 
 ### Section 9: Findings and discussion
 *[Scroll to Section 9.]*
 
-So, to answer our question: in all four economies, a 10-percentage-point larger oil-price rise last month goes
-with higher inflation this month: about 0.11 points in Canada, 0.09 in the US and China, and a much smaller 0.03
-in Japan. Adjusting for global activity barely changes this, which suggests IGREA carries little of the monthly
-oil-inflation link, though we can't rule out confounders we didn't measure. These are adjusted associations under
-our assumptions, not proven causal effects, and the effect looks weaker since 2020.
+Across all four countries, a 10-percentage-point larger increase in Brent prices last month is associated with higher monthly inflation. The adjusted estimates are about 0.111 points for Canada, 0.090 for the US, 0.092 for China and 0.035 for Japan. Adjusting for IGREA changes the full-period Student-t estimates by less than 0.005 points. Other sources of confounding remain possible, so the interpretation depends on the model and its assumptions.
 
 ### Section 10: Future directions
 *[Scroll to Section 10.]*
 
 To take this further, we would separate oil supply shocks from demand-driven price moves, add exchange rates since
-oil is priced in dollars, let beta change over time, pool the countries in a multilevel model, and split CPI into
+oil is priced in dollars, investigate whether beta changes over time, pool the countries in a multilevel model, and split CPI into
 energy and core inflation.
 
 Thank you for watching.

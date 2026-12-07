@@ -11,6 +11,8 @@ October 2025 CPI was not published).
   notebook: data preparation, exploratory analysis, causal model (DAG), priors and prior predictive check,
   simulation check, PyMC model fits, PSIS-LOO comparison, posterior predictive check and findings.
 - [`data/README.md`](data/README.md): sources and the column dictionary.
+- [Submission PDF](notebooks/final_project.pdf) and [notebook slides](notebooks/final_project.slides.html).
+- [Screencast transcript](screencast/transcript.md) and [printable transcript](screencast/transcript.pdf).
 - [`results/`](results/): figures and tables written by the notebook.
 
 ## Model
