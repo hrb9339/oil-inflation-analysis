@@ -245,43 +245,35 @@ for ax,family in zip(axes,['gaussian','student']):
 axes[0].set_yticks(range(4),list(COUNTRIES.values()));axes[0].legend(fontsize=8);save_figure('country_coefficients')
 # %% [markdown]
 # ### 7b. Cross-check: the same model in PyMC
-# We refit the main Student-t model in PyMC, written as in the course examples, with index-encoded months
-# (`alpha[month_idx]`). The AR(1) error is written as a conditional likelihood: given last month's residual, this
-# month's inflation is Student-t around $\mu_t+\phi\,(Y_{t-1}-\mu_{t-1})$. For simplicity, months whose own or previous
-# value is missing (US October–December 2025) are left out here instead of being sampled, so small differences are expected.
+# The main Student-t model refit in PyMC with index-encoded months (`alpha[month_idx]`). The AR(1) error is a
+# conditional likelihood: $Y_t$ is Student-t around $\mu_t+\phi\,(Y_{t-1}-\mu_{t-1})$. Months next to the missing
+# US values are dropped here rather than sampled, so tiny differences are expected.
 # %%
 import pymc as pm, logging, warnings
-logging.getLogger('pymc').setLevel(logging.ERROR);warnings.filterwarnings('ignore',module='pytensor')
-
+logging.getLogger('pymc').setLevel(logging.ERROR); warnings.filterwarnings('ignore', module='pytensor')
 def fit_pymc(g, adjusted=True, seed=2026):
-    y = g.monthly.to_numpy(); month_idx = g.month.to_numpy() - 1
-    T = g['T'].to_numpy(); C = g['C'].to_numpy()
-    t = np.arange(13, len(g)); t = t[np.isfinite(y[t]) & np.isfinite(y[t-1])]   # condition on the first 13 months
+    y, T, C = g.monthly.to_numpy(), g['T'].to_numpy(), g['C'].to_numpy()
+    t = np.arange(13, len(g)); t = t[np.isfinite(y[t]) & np.isfinite(y[t-1])]
     with pm.Model():
-        alpha = pm.Normal('alpha', 0, 0.5, shape=12)            # one intercept per calendar month
-        beta = pm.Normal('beta', 0, 0.3)
+        alpha = pm.Normal('alpha', 0, 0.5, shape=12); beta = pm.Normal('beta', 0, 0.3)
         gamma = pm.Normal('gamma', 0, 0.5) if adjusted else 0.0
-        sigma = pm.HalfNormal('sigma', 0.5)
-        phi = pm.Uniform('phi', -1, 1)
-        mu = alpha[month_idx] + beta*T + gamma*C
+        sigma = pm.HalfNormal('sigma', 0.5); phi = pm.Uniform('phi', -1, 1)
+        mu = alpha[g.month.to_numpy() - 1] + beta*T + gamma*C
         pm.StudentT('Y', nu=5, mu=mu[t] + phi*(y[t-1] - mu[t-1]), sigma=sigma, observed=y[t])
         return pm.sample(2000, tune=1000, chains=4, cores=1, random_seed=seed, progressbar=False)
-
 rows = []
 for iso, g in groups.items():
-    for adjusted in [True, False]:
-        s = az.summary(fit_pymc(g, adjusted), var_names=['beta','sigma','phi'], hdi_prob=.95, round_to='none')
-        custom = estimates.query("iso3 == @iso and family == 'student' and adjusted == @adjusted").iloc[0]
-        rows.append({'country': COUNTRIES[iso], 'adjusts_for_C': adjusted, 'beta_PyMC': s.loc['beta','mean'],
-                     'PyMC_95%': f"[{s.loc['beta','hdi_2.5%']:.3f}, {s.loc['beta','hdi_97.5%']:.3f}]",
-                     'beta_custom_sampler': custom.beta, 'max_Rhat': s.r_hat.max(), 'min_bulk_ESS': s.ess_bulk.min()})
+    for adj in [True, False]:
+        s = az.summary(fit_pymc(g, adj), var_names=['beta', 'sigma', 'phi'], round_to='none')
+        own = estimates.query("iso3==@iso and family=='student' and adjusted==@adj").iloc[0]
+        rows.append({'country': iso, 'adjusts_for_C': adj, 'beta_PyMC': s.loc['beta', 'mean'],
+                     'beta_custom': own.beta, 'max_Rhat': s.r_hat.max(), 'min_ESS': s.ess_bulk.min()})
 crosscheck = pd.DataFrame(rows); crosscheck.to_csv(OUT/'pymc_crosscheck.csv', index=False)
 display(crosscheck.round(3))
 # %% [markdown]
-# PyMC reproduces the custom sampler's β to within about 0.001 in every country, with and without C, and all PyMC
-# fits pass the same checks (R-hat ≈ 1.00, bulk ESS above 10,000). Two independent implementations agree, so the
-# estimates do not depend on our hand-written sampler. The custom sampler remains the main method because it also
-# samples the missing US months instead of dropping them.
+# PyMC matches the custom sampler's β within about 0.001 everywhere, and every fit passes (R-hat ≈ 1.00,
+# ESS > 10,000), so the estimates do not depend on our hand-written sampler. The custom sampler stays the main
+# method because it samples the missing US months instead of dropping them.
 #
 # ## 8. Posterior predictive checks and robustness
 # The suite below refits the robustness models (AR(2), seasonal AR, ν = 3/10, oil lags 2–3, pre/post-2020)
@@ -289,7 +281,7 @@ display(crosscheck.round(3))
 # %%
 analysis=quiet(run_combined)
 assert analysis['sampling_diagnostics'].sampling_pass.all()
-fig,axes=plt.subplots(2,2,figsize=(12,5.2),sharex=True)
+fig,axes=plt.subplots(2,2,figsize=(12,4.4),sharex=True)
 for ax,(iso,g) in zip(axes.flat,groups.items()):
     mu,rep=analysis['replicated'][(iso,'student')];dates=g.date.iloc[13:]
     ax.fill_between(dates,*np.quantile(rep[:,13:],[.025,.975],axis=0),alpha=.15,label='95% posterior predictive')

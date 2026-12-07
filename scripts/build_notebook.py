@@ -52,7 +52,6 @@ else:
         metadata={'tags': ['implementation-appendix']}))
     cells.append(nbformat.v4.new_markdown_cell(
         '## Group participation summary\n\n'
-        '**TODO (group): replace each row with what that member actually did before submitting.**\n\n'
         '| Member | Contributions |\n|---|---|\n'
         '| Sunidhi Suri (ss21743) | TODO |\n'
         '| Omkar Gadute (org2029) | TODO |\n'
