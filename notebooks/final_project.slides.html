@@ -7435,7 +7435,8 @@ main {
 .jp-InputArea-editor{overflow-x:hidden!important} .jp-OutputArea-output{overflow-x:auto!important}
 .jp-OutputArea-output img{max-width:100%;height:auto}
 .jp-RenderedHTMLCommon table{font-size:13px}
-</style></head>
+</style>
+</head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
 <div class="reveal">
@@ -7454,7 +7455,7 @@ All code is in this notebook: models are written and fit with PyMC (NUTS sampler
 </div>
 </div>
 </div></section></section><section><section>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8c2c9bfa">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6c50f6b4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7462,8 +7463,9 @@ All code is in this notebook: models are written and fit with PyMC (NUTS sampler
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1.-Research-question-and-estimand">1. Research question and estimand<a class="anchor-link" href="#1.-Research-question-and-estimand">¶</a></h2><p>How does a 10-percentage-point higher monthly Brent price change relate to next-month consumer
 inflation in the United States, China, Japan and Canada, adjusting for prior global activity?
-Our country-specific target is $\tau_i(a)=E[Y_{it}(a+1)-Y_{it}(a)]$. Under a constant linear effect
-and the identification assumptions in Section 4, this equals $\beta_i$; otherwise beta is an
+Our country-specific target is the expected change in next-month inflation when the oil change is one unit
+(10 percentage points) higher. Under a constant linear effect and the identification assumptions in Section 4,
+this equals that country's beta; otherwise beta is an
 association conditional on the statistical model. Shared oil histories are not independent country shocks.</p>
 </div>
 </div>
@@ -7529,9 +7531,9 @@ association conditional on the statistical model. Shared oil histories are not i
 Japan/Canada: COICOP 2018). Brent is nominal USD/barrel (EIA via FRED, MCOILBRENTEU). Global activity
 is the Dallas Fed IGREA index (via FRED), a shipping-based measure of real economic activity, not GDP.</p>
 <ul>
-<li><strong>Treatment T:</strong> previous-month Brent change, $100(P_{t-1}/P_{t-2}-1)/10$, in units of 10 percentage points of oil movement.</li>
-<li><strong>Outcome Y:</strong> monthly CPI inflation, $100(I_{it}/I_{i,t-1}-1)$, in percentage points (not annualized).</li>
-<li><strong>Confound C:</strong> earlier global activity, $G_{t-2}/100$, in units of 100 IGREA index points.</li>
+<li><strong>Treatment T:</strong> the percentage change in the Brent price from two months earlier to last month, divided by 10, so one unit is a 10-percentage-point oil move.</li>
+<li><strong>Outcome Y:</strong> the percentage change in the country's CPI from last month to this month (not annualized).</li>
+<li><strong>Confound C:</strong> the IGREA index two months earlier, divided by 100, so one unit is 100 index points.</li>
 </ul>
 <p>We divide the oil change by 10 and IGREA by 100 so that all three variables are on similar scales,
 which keeps the coefficients near 1 or below and makes the priors easy to state.
@@ -7813,13 +7815,13 @@ rise and March fall), so each month needs its own intercept, otherwise seasonali
 </div>
 </div>
 </div></section></section><section><section>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3d259752">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=34462236">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="4.-Causal-model">4. Causal model<a class="anchor-link" href="#4.-Causal-model">¶</a></h2><p>Our three variables form the DAG $C\rightarrow T$, $C\rightarrow Y$, $T\rightarrow Y$. Stronger global
+<h2 id="4.-Causal-model">4. Causal model<a class="anchor-link" href="#4.-Causal-model">¶</a></h2><p>Our three variables form the DAG C → T, C → Y, T → Y. Stronger global
 demand (C) raises oil prices (T) and also raises consumer prices directly through other commodities and
 wages, so <strong>C is a confound</strong>: omitting it would attribute some demand-driven inflation to oil.
 Measuring C two months before Y (and before T is realized) avoids conditioning on a post-treatment
@@ -7879,8 +7881,8 @@ $$Y_{it}=\alpha_{i,m(t)}+\beta_iT_t+\gamma_iC_t+u_{it},\qquad u_{it}=\phi_i u_{i
 Month enters through <strong>index-based categorical encoding</strong>: there is one intercept per calendar month,
 $\alpha_{i,0},\dots,\alpha_{i,11}$, and each observation uses <code>alpha[month_idx]</code>, as in the Berkeley
 admissions and Homework 5 examples. No month is a reference category. The model without the confound drops
-$\gamma_iC_t$. A Gaussian-error version is fit for comparison. Fits condition on the first 13 months, so the
-likelihood of month $t$ is $Y_t \sim t_5\big(\mu_t+\phi\,(Y_{t-1}-\mu_{t-1}),\,\sigma\big)$ with $\mu_t=\alpha_{m(t)}+\beta T_t+\gamma C_t$.</p>
+$\gamma_iC_t$. A Gaussian-error version is fit for comparison. Fits condition on the first 13 months: each later month's
+likelihood uses the previous month's residual for the AR(1) term.</p>
 <p><strong>Priors and their justification</strong> (all independent):</p>
 <ul>
 <li>$\alpha_{i,m}\sim N(0,0.5^2)$: the Fed's <a href="https://www.federalreserve.gov/faqs/economy_14400.htm">2% objective</a> is about 0.17% a month,
@@ -8193,7 +8195,7 @@ bias the DAG predicts, and it shows the model recovers known parameters when its
 </div>
 </div>
 </div></section></section><section><section>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=06b79d23">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=edb8061e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8839,7 +8841,7 @@ relationship does not look constant over time.</p>
 </div>
 </div>
 </div></section></section><section><section>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ce13aa02">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b272870c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8860,7 +8862,7 @@ so the evidence supports a real but modest, and possibly weakening, short-run as
 </div>
 </div>
 </div></section></section><section><section>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3c2e153f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ce65054b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
