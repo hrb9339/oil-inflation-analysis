@@ -34,6 +34,15 @@ else:
     robust = (root / 'analysis/robust_model.py').read_text(encoding='utf-8')
     design_source = robust[robust.index('MONTHS = '):robust.index('def point_loglik')].rstrip()
     sampler_source = (root / 'analysis/combined_sampler.py').read_text(encoding='utf-8').rstrip()
+    # Docstrings repeat Section 7's explanation; drop them from the printed listing to save space.
+    import re
+    sampler_source = re.sub(r'^""".*?"""\n', '', sampler_source, count=1, flags=re.S)
+    design_source = re.sub(r'\n    """.*?"""', '', design_source, count=1, flags=re.S)
+    # Show the main sampler; the missing-month helper stays in the repository file.
+    start = sampler_source.index('@njit(cache=True)\ndef latent_conditional')
+    end = sampler_source.index('@njit(cache=True)\ndef draw_combined')
+    sampler_source = (sampler_source[:start] + '# latent_conditional(...): exact Gaussian update for the two missing US months,\n'
+                      '# listed in analysis/combined_sampler.py\n\n' + sampler_source[end:])
     cells.append(nbformat.v4.new_markdown_cell(
         '## Appendix. Computational model code\n\n'
         'The design matrix (index-encoded month intercepts) and the sampler used for every fit above. '

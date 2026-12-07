@@ -78,20 +78,19 @@ for date in pd.to_datetime(['2000-01-01','2025-01-01','2026-10-01']):  # check t
     row=groups['USA'].set_index('date').loc[date]
     assert np.isclose(row['T'],10*(oil.loc[date-pd.DateOffset(months=1)]/oil.loc[date-pd.DateOffset(months=2)]-1))
     assert np.isclose(row['C'],activity.loc[date-pd.DateOffset(months=2)]/100)
-display(coverage)
 # %% [markdown]
 # ## 3. Exploratory analysis
 # %%
 summary=panel.groupby('country').monthly.agg(['count','mean','median','std','min','max'])
 summary.to_csv(OUT/'inflation_summary.csv');display(summary.round(3))
 display(groups['USA'][['oil_usd','T','C']].describe().loc[['count','mean','50%','std','min','max']].round(3))
-fig,axes=plt.subplots(3,1,figsize=(10,5.2),sharex=True)
+fig,axes=plt.subplots(3,1,figsize=(11,3.6),sharex=True)
 for ax,col,label in zip(axes,['oil_usd','T','C'],['Brent USD/bbl','T: oil change/10','C: IGREA/100']):
     ax.plot(groups['USA'].date,groups['USA'][col],linewidth=.8);ax.set_ylabel(label);ax.grid(alpha=.2)
 full_period_axis(axes[-1]);axes[0].set_title('Shared global predictors (same for all four countries)')
 save_figure('global_predictors')
 # %%
-fig,axes=plt.subplots(2,4,figsize=(12,4.6))
+fig,axes=plt.subplots(2,4,figsize=(12,4.1))
 bins=np.linspace(panel.monthly.min()-.1,panel.monthly.max()+.1,35)
 for j,(iso,g) in enumerate(groups.items()):
     ax=axes[0,j];ax.plot(g.date,g.monthly,linewidth=.6);ax.axhline(0,color='grey',linewidth=.5)
@@ -101,7 +100,7 @@ axes[0,0].set_ylabel('Monthly inflation %');axes[1,0].set_ylabel('Density')
 fig.suptitle('Observed inflation over time (top) and its distribution (bottom)');save_figure('inflation_histories')
 seasonal=panel.groupby(['iso3','month']).monthly.mean().unstack(0)[list(COUNTRIES)]
 seasonal.to_csv(OUT/'descriptive_month_patterns.csv')
-seasonal.index=MONTHS;seasonal.plot(marker='o',figsize=(9,3));plt.axhline(0,color='grey',linewidth=.5)
+seasonal.index=MONTHS;seasonal.plot(marker="o",figsize=(10,2.8));plt.axhline(0,color='grey',linewidth=.5)
 plt.ylabel('Mean monthly inflation %');plt.title('Average inflation by calendar month');save_figure('calendar_patterns')
 # %% [markdown]
 # Mean monthly inflation ranges from 0.05% (Japan) to 0.22% (US). Each country has long tails: the late-2008 oil
@@ -223,10 +222,10 @@ for iso,g in groups.items():
 estimates=pd.DataFrame(estimate_rows);diagnostics=pd.concat(diagnostic_tables,ignore_index=True)
 estimates.to_csv(OUT/'country_estimates.csv',index=False);diagnostics.to_csv(OUT/'main_sampling_diagnostics.csv',index=False)
 assert diagnostics.sampling_pass.all()
-display(diagnostics.groupby(['iso3','family','adjusted']).agg(max_Rhat=('r_hat','max'),
-    min_bulk_ESS=('ess_bulk','min'),min_tail_ESS=('ess_tail','min')).round(3).unstack('family'))
+display(diagnostics.groupby('iso3',sort=False).agg(max_Rhat=('r_hat','max'),  # worst value over the 4 fits per country
+    min_bulk_ESS=('ess_bulk','min'),min_tail_ESS=('ess_tail','min')).round(3))
 example=fits[('USA','student',True)]
-az.plot_trace(az.from_dict(posterior={n:example['chains'][:,:,example['names'].index(n)] for n in ['beta','gamma']}),figsize=(10,3))
+az.plot_trace(az.from_dict(posterior={n:example['chains'][:,:,example['names'].index(n)] for n in ['beta','gamma']}),figsize=(10,2.4))
 plt.suptitle('Trace plots, US Student-t model adjusting for C (four chains)');save_figure('trace_plots')
 # %%
 table=estimates[estimates.family.eq('student')].pivot(index='iso3',columns='adjusted',values=['beta','lower95','upper95'])
@@ -234,7 +233,10 @@ table.columns=[f'{v}_{"with_C" if a else "without_C"}' for v,a in table.columns]
 table['change_from_adjusting']=table.beta_with_C-table.beta_without_C
 table=table[['beta_without_C','lower95_without_C','upper95_without_C','beta_with_C','lower95_with_C','upper95_with_C','change_from_adjusting']]
 display(table.round(4))
-fig,axes=plt.subplots(1,2,figsize=(11,3.2),sharex=True,sharey=True)
+findings=[f"- {COUNTRIES[iso]}: beta {r.beta_with_C:.3f} [{r.lower95_with_C:.3f}, {r.upper95_with_C:.3f}] with C; {r.beta_without_C:.3f} without C"
+          for iso,r in table.iterrows()]
+(OUT/'FINDINGS.md').write_text('# Findings (Student-t AR1, Jan 2000–Oct 2026)\n\n'+'\n'.join(findings)+'\n',encoding='utf-8')
+fig,axes=plt.subplots(1,2,figsize=(11,2.7),sharex=True,sharey=True)
 for ax,family in zip(axes,['gaussian','student']):
     for offset,adjusted in [(-.1,False),(.1,True)]:
         q=estimates[estimates.family.eq(family)&estimates.adjusted.eq(adjusted)].set_index('iso3').loc[list(COUNTRIES)]
@@ -248,7 +250,7 @@ axes[0].set_yticks(range(4),list(COUNTRIES.values()));axes[0].legend(fontsize=8)
 # %%
 analysis=quiet(run_combined)
 assert analysis['sampling_diagnostics'].sampling_pass.all()
-fig,axes=plt.subplots(2,2,figsize=(12,6),sharex=True)
+fig,axes=plt.subplots(2,2,figsize=(12,5.2),sharex=True)
 for ax,(iso,g) in zip(axes.flat,groups.items()):
     mu,rep=analysis['replicated'][(iso,'student')];dates=g.date.iloc[13:]
     ax.fill_between(dates,*np.quantile(rep[:,13:],[.025,.975],axis=0),alpha=.15,label='95% posterior predictive')
@@ -258,20 +260,21 @@ for ax,(iso,g) in zip(axes.flat,groups.items()):
     ax.set_title(COUNTRIES[iso]);full_period_axis(ax);ax.set_ylabel('Monthly inflation %')
 axes[0,0].legend(fontsize=7,loc='lower left');fig.suptitle('Posterior predictive check, Student-t model adjusting for C');save_figure('posterior_predictive')
 pp=analysis['predictive_checks'];pp=pp[pp.kind.eq('ar1')&(pp.family.eq('gaussian')|pp.nu.eq(5))]
-display(pp.pivot_table(index=['iso3','statistic'],columns='family',values='outside95',aggfunc='first').loc[list(COUNTRIES)])
+misfits=pp.pivot_table(index='iso3',columns='family',values='outside95',aggfunc='sum').loc[list(COUNTRIES)].astype(int)
+misfits.loc['total']=misfits.sum();display(misfits.rename(columns=lambda f:f'{f}: misses (of 3)'))
 # %% [markdown]
 # The posterior mean (red) follows the seasonal swings and slow movements in inflation. The 95% interval of the
 # mean is narrow, and the wider predictive band contains almost all observed months. The exceptions are the
 # sharpest shocks, such as the November 2008 US fall and Japan's 2014 consumption-tax jump, which the model
-# smooths. The table shows whether the observed minimum, maximum and SD fall outside their 95% replicated range
-# (True means misfit). The Gaussian model misses 3 of 12 statistics and the Student-t model 2, both on single extreme
+# smooths. For each country, the table counts how many of three statistics (observed minimum, maximum and SD) fall
+# outside their 95% replicated range. The Gaussian model misses 3 of 12 and the Student-t model 2, all on single extreme
 # months. The SD is reproduced everywhere. Heavy tails help, but a few one-off policy shocks remain outside the model.
 # %%
 coef=analysis['coefficients']
 robust=coef[coef.variant.str.contains('student/nu=5/adjusted=True|nu=3|nu=10')|coef.experiment.ne('full')]
 robust=robust.assign(model=robust.variant.str.replace('full/','').str.replace('/student','').str.replace('/adjusted=True',''))
 display(robust.pivot(index='iso3',columns='model',values='beta').loc[list(COUNTRIES)].round(3))
-gains=analysis['rolling_aggregate'].query("kind == 'ar1'")[['iso3','n_test','RMSE','RMSE_no_oil','oil_gain_percent','oil_gain_lower95','oil_gain_upper95']]
+gains=analysis['rolling_aggregate'].query("kind == 'ar1'")[['iso3','n_test','oil_gain_percent','oil_gain_lower95','oil_gain_upper95']]
 display(gains.set_index('iso3').round(3))
 # %% [markdown]
 # β is almost unchanged across error distributions (ν = 3, 5, 10) and AR structures (AR(2), seasonal AR).
@@ -282,12 +285,6 @@ display(gains.set_index('iso3').round(3))
 # and slightly hurts Japan. All four 95% block-bootstrap intervals include zero, so the forecasting gain is uncertain.
 #
 # ## 9. Findings and discussion
-# %%
-findings=[f"- **{COUNTRIES[iso]}:** β = {r.beta_with_C:.3f} [{r.lower95_with_C:.3f}, {r.upper95_with_C:.3f}] adjusting for C; "
-          f"{r.beta_without_C:.3f} without C." for iso,r in table.iterrows()]
-(OUT/'FINDINGS.md').write_text('# Findings (Student-t AR1, Jan 2000–Oct 2026)\n\n'+'\n'.join(findings)+'\n',encoding='utf-8')
-display(Markdown('\n'.join(findings)))
-# %% [markdown]
 # **Answer to the question.** In all four economies, a 10-percentage-point larger oil-price rise last month goes
 # with higher inflation this month: about +0.11 points in Canada and +0.09 in the US and China, with 95% intervals
 # well above zero. Japan's association is much smaller (about +0.03), and its interval nearly reaches zero. These are
