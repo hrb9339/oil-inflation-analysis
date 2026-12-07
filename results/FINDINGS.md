@@ -1,4 +1,4 @@
-# Findings (Student-t AR(1), Jan 2000–Oct 2026)
+# Findings (Student-t AR(1), Jan 2000-Oct 2026)
 
 - United States: beta 0.091 [0.058, 0.123] with C; 0.088 without C
 - China: beta 0.092 [0.053, 0.134] with C; 0.095 without C
