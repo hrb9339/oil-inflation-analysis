@@ -7500,6 +7500,112 @@ main {
 .reveal .deck-text-slide:not(.deck-brief) .deck-body > .jp-RenderedHTMLCommon {min-height:395px;display:flex;flex-direction:column;justify-content:center;}
 .reveal .deck-text-slide:not(.deck-brief) .deck-body > .jp-RenderedHTMLCommon:empty {display:none;}
 .reveal .deck-grid .deck-evidence .jp-Cell-outputWrapper {margin-top:9px;}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/><style id="refresh-theme">
+/* ===== Refreshed theme (overrides everything above) ===== */
+:root{
+  --ink:#0f2230; --body:#2a3d4d; --muted:#6b7d8c; --line:#e4eaef; --wash:#f5f8fa;
+  --data:#0e8a87; --model:#5a55d6; --results:#e0761d;
+  --sans:'IBM Plex Sans',system-ui,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',Consolas,'SFMono-Regular',monospace;
+}
+.reveal-viewport{background:radial-gradient(1200px 700px at 50% 40%,#1b2c3a 0%,#0c1720 70%)!important}
+.reveal .slides{font-family:var(--sans)!important;color:var(--body)}
+.reveal .slides section.deck-slide{--acc:var(--data);
+  background:#fff!important;border:0!important;border-radius:14px;
+  box-shadow:0 30px 80px #00000055,0 2px 6px #0000002a!important;
+  padding:30px 44px 34px!important;overflow:hidden auto!important}
+.reveal .slides section.deck-slide[data-sec="model"]{--acc:var(--model)}
+.reveal .slides section.deck-slide[data-sec="results"]{--acc:var(--results)}
+.reveal .slides section.deck-slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
+  background:var(--acc);border-radius:14px 0 0 14px}
+
+/* header */
+.reveal .deck-head{border:0!important;padding:0 0 16px!important;margin:0 0 22px!important;position:relative}
+.reveal .deck-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,var(--acc) 0 64px,var(--line) 64px)}
+.reveal .deck-meta{display:inline-block;font:600 11.5px/1 var(--sans)!important;letter-spacing:.14em;
+  color:var(--acc)!important;background:color-mix(in srgb,var(--acc) 11%,#fff);
+  padding:6px 11px;border-radius:999px}
+.reveal .deck-head h2{font:650 36px/1.12 var(--sans)!important;letter-spacing:-.02em!important;
+  color:var(--ink)!important;margin:12px 90px 0 0!important}
+.reveal .deck-count{font:500 13px/1 var(--mono)!important;letter-spacing:.04em;color:var(--muted)!important;top:6px!important}
+
+/* text slides */
+.reveal .deck-text-slide > .deck-body{justify-content:center!important;padding:0 0 30px!important;flex:1 1 auto!important}
+.reveal .deck-text-slide .deck-body > .jp-RenderedHTMLCommon,
+.reveal .deck-text-slide:not(.deck-brief) .deck-body > .jp-RenderedHTMLCommon{
+  display:block!important;min-height:0!important;background:none!important;border:0!important;border-radius:0!important;
+  padding:0 12px 0 0!important;max-width:none!important;
+  font:400 22px/1.55 var(--sans)!important;color:var(--body)!important}
+.reveal .deck-text-slide .jp-RenderedHTMLCommon p{margin:0 0 .8em!important}
+.reveal .deck-text-slide .jp-RenderedHTMLCommon strong{color:var(--ink);font-weight:600}
+.reveal .deck-text-slide .jp-RenderedHTMLCommon ul,.reveal .deck-text-slide .jp-RenderedHTMLCommon ol{margin:.2em 0 .9em 1.2em!important;padding-left:.6em!important}
+.reveal .deck-text-slide .jp-RenderedHTMLCommon li{margin:.35em 0!important;padding-left:.2em}
+.reveal .deck-text-slide .jp-RenderedHTMLCommon li::marker{color:var(--acc);font-weight:700}
+.reveal .deck-text-slide .jp-RenderedHTMLCommon code{font-family:var(--mono)!important;font-size:.86em;
+  background:var(--wash);border:1px solid var(--line);border-radius:5px;padding:.05em .35em;color:var(--ink)}
+.reveal .deck-text-slide.deck-brief .deck-body > .jp-RenderedHTMLCommon{
+  font:400 30px/1.45 var(--sans)!important;color:var(--ink)!important;max-width:1020px!important;
+  padding:6px 0 6px 34px!important;border-left:5px solid var(--acc)!important}
+.reveal .deck-body a{color:var(--acc)!important;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+
+/* code + output grid */
+.reveal .deck-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;gap:22px!important;min-height:520px!important}
+.reveal .deck-code{background:var(--ink)!important;border:0!important;border-radius:12px!important;padding:16px 18px!important;
+  display:flex;flex-direction:column}
+.reveal .deck-evidence{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:16px 18px!important}
+.reveal .deck-label{font:600 11px/1 var(--mono)!important;letter-spacing:.12em;color:#8fd3cf!important}
+.reveal .deck-slide[data-sec="model"] .deck-code .deck-label{color:#b7b4ff!important}
+.reveal .deck-slide[data-sec="results"] .deck-code .deck-label{color:#ffc58f!important}
+.reveal .deck-evidence > .deck-label,.reveal .deck-evidence .deck-label{color:var(--muted)!important}
+.reveal .deck-code pre,.reveal .deck-slide .deck-code pre{font:400 13.5px/1.6 var(--mono)!important;color:#dce9f0!important;
+  background:transparent!important;padding:10px 0!important;margin:10px 0 12px!important;max-height:430px!important}
+.reveal .deck-code-only{max-width:none!important}
+.reveal .deck-code-only .deck-code pre{font-size:16px!important;max-height:460px!important}
+.reveal .deck-code-only .deck-code{min-height:520px}
+.reveal .deck-code pre::-webkit-scrollbar{width:8px;height:8px}
+.reveal .deck-code pre::-webkit-scrollbar-thumb{background:#ffffff30;border-radius:8px}
+.reveal .deck-toggle{align-self:flex-start;margin-top:auto;font:500 13px/1 var(--sans)!important;
+  color:#fff!important;background:#ffffff14!important;border:1px solid #ffffff30!important;border-radius:999px!important;padding:8px 14px!important;transition:background .15s}
+.reveal .deck-toggle:hover{background:#ffffff26!important}
+.reveal .deck-slide .deck-evidence img{max-height:400px!important;width:100%;object-fit:contain}
+.reveal .deck-evidence pre{font:12.5px/1.45 var(--mono)!important;color:var(--body)!important;background:var(--wash)!important;padding:10px 12px!important;border-radius:8px}
+
+/* tables */
+.reveal .deck-evidence table,.reveal .deck-body table{font:400 13.5px/1.35 var(--sans)!important;
+  border-collapse:collapse!important;font-variant-numeric:tabular-nums;color:var(--body)}
+.reveal .deck-body table thead th,.reveal .deck-evidence table thead th{color:var(--ink)!important;font-weight:600!important;
+  border-bottom:2px solid var(--ink)!important;background:none!important}
+.reveal .deck-body table td,.reveal .deck-body table th{border:0!important;border-bottom:1px solid var(--line)!important;padding:6px 8px!important}
+.reveal .deck-body table tbody tr:nth-child(odd){background:#f7f9fb!important}
+.reveal .deck-body table tbody tr:hover{background:color-mix(in srgb,var(--acc) 8%,#fff)!important}
+.reveal .deck-text-slide .jp-RenderedHTMLCommon table{font-size:17px!important;margin-bottom:1em!important;table-layout:auto!important}
+.reveal .deck-text-slide .jp-RenderedHTMLCommon table td:first-child{font-weight:600;color:var(--ink);white-space:nowrap!important;width:30%}
+.reveal .deck-text-slide .jp-RenderedHTMLCommon table td{padding:12px 14px!important;vertical-align:top}
+.reveal .deck-text-slide .jp-RenderedHTMLCommon table th{padding:10px 14px!important;text-align:left!important}
+
+/* title slide */
+.reveal .slides > section:first-child > section.deck-slide{
+  background:radial-gradient(900px 500px at 88% 110%,#e0761d55 0%,transparent 60%),
+             radial-gradient(700px 500px at 0% 0%,#0e8a8740 0%,transparent 60%),#0f2230!important;
+  padding:70px 80px!important;justify-content:center}
+.reveal .slides > section:first-child > section.deck-slide::before{display:none}
+.reveal .slides > section:first-child .deck-head{margin-bottom:34px!important}
+.reveal .slides > section:first-child .deck-head::after{background:linear-gradient(90deg,#e0761d 0 90px,#ffffff22 90px)}
+.reveal .slides > section:first-child .deck-meta{color:#ffc58f!important;background:#ffffff12}
+.reveal .slides > section:first-child .deck-head h2{font-size:64px!important;line-height:1.04!important;color:#fff!important;letter-spacing:-.03em!important;max-width:900px;margin-top:22px!important}
+.reveal .slides > section:first-child .deck-count{display:none}
+.reveal .slides > section:first-child .deck-body{flex:0 0 auto!important;padding:0!important}
+.reveal .slides > section:first-child .deck-body > .jp-RenderedHTMLCommon{border:0!important;padding:0!important;
+  font:400 19px/1.55 var(--sans)!important;color:#b9c8d3!important;max-width:820px!important}
+.reveal .slides > section:first-child .jp-RenderedHTMLCommon p:first-child{font:600 14px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#ffc58f}
+.reveal .slides > section:first-child .jp-RenderedHTMLCommon p:first-child strong{color:inherit}
+.reveal .slides > section:first-child .jp-RenderedHTMLCommon p:nth-child(2){font-size:24px;color:#fff;margin-bottom:1.3em!important}
+.reveal .slides > section:first-child .jp-RenderedHTMLCommon strong{color:#fff}
+
+/* reveal chrome */
+.reveal .controls{color:#e0761d!important}
+.reveal .progress{height:4px!important;color:#e0761d!important;background:#ffffff14!important}
 </style></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
@@ -7662,7 +7768,7 @@ treat them as unknown values inside the model (Section 5), leaving 1,286 observe
 36      assert d.FREQ.eq('M').all() and d.MEASURE.eq('CPI').all() and d.EXPENDITURE.eq('_T').all()
 37      d['date'] = pd.to_datetime(d.TIME_PERIOD)</pre><button aria-expanded="false" class="deck-toggle" type="button">Show full code</button></div></div></div></section></section><section><section class="deck-slide deck-text-slide"><header class="deck-head"><div class="deck-meta">DATA / OIL &amp; INFLATION</div><h2>Exploratory analysis</h2><div class="deck-count">06 / 31</div></header>
 <div class="deck-body"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Global predictors</strong> ? Track Brent prices, their monthly changes, and prior global economic activity.</p><p><strong>Inflation by country</strong> ? Compare monthly CPI histories and distributions across the US, China, Japan, and Canada.</p><p><strong>Seasonality</strong> ? Compare average inflation by calendar month to see why the model includes month-specific intercepts.</p></div></div></section></section><section><section class="deck-slide"><header class="deck-head"><div class="deck-meta">DATA / OIL &amp; INFLATION</div><h2>Shared global predictors</h2><div class="deck-count">07 / 31</div></header><div class="deck-body"><div class="deck-grid"><div class="deck-code" data-count="14" data-full=" 1  print(len(df), df.monthly.isna().sum())
+<p><strong>Global predictors</strong> — Track Brent prices, their monthly changes, and prior global economic activity.</p><p><strong>Inflation by country</strong> — Compare monthly CPI histories and distributions across the US, China, Japan, and Canada.</p><p><strong>Seasonality</strong> — Compare average inflation by calendar month to see why the model includes month-specific intercepts.</p></div></div></section></section><section><section class="deck-slide"><header class="deck-head"><div class="deck-meta">DATA / OIL &amp; INFLATION</div><h2>Shared global predictors</h2><div class="deck-count">07 / 31</div></header><div class="deck-body"><div class="deck-grid"><div class="deck-code" data-count="14" data-full=" 1  print(len(df), df.monthly.isna().sum())
  2  summ = df.groupby('country').monthly.agg(['count', 'mean', 'median', 'std', 'min', 'max'])
  3  summ.to_csv(OUT / 'inflation_summary.csv')
  4  display(summ.round(3))
@@ -8884,7 +8990,7 @@ series as the treatment would bring the estimand closer to a causal effect.</li>
 </div></div></section></section>
 </div>
 </div>
-</main>
+</main><script>document.querySelectorAll('section.deck-slide').forEach(function(s){var m=s.querySelector('.deck-meta');if(m)s.dataset.sec=m.textContent.trim().split(/\s|\//)[0].toLowerCase();});function fitText(s){var b=s.querySelector('.deck-body > .jp-RenderedHTMLCommon');if(!b||!s.classList.contains('deck-text-slide')||s.offsetParent===null&&getComputedStyle(s).display==='none')return;var first=s.parentNode===s.parentNode.parentNode.firstElementChild;if(first)return;var hi=s.classList.contains('deck-brief')?32:26,lo=17,f=hi;b.style.setProperty('font-size',f+'px','important');var cs=getComputedStyle(s),h=s.querySelector('.deck-head'),hm=h?h.offsetHeight+parseFloat(getComputedStyle(h).marginBottom):0;var avail=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-hm-34;while(f>lo&&b.scrollHeight>avail){f-=1;b.style.setProperty('font-size',f+'px','important');}}function fitAll(){document.querySelectorAll('section.deck-text-slide').forEach(fitText);}new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;if(t.matches&&t.matches('section.deck-slide.present')){fitText(t);setTimeout(function(){fitText(t)},800);}});}).observe(document.querySelector('.reveal .slides'),{subtree:true,attributes:true,attributeFilter:['class','style']});window.addEventListener('load',function(){setTimeout(fitAll,300);setTimeout(fitAll,2000);});</script>
 <script>
 document.addEventListener('click', (event) => {
  const button = event.target.closest('.deck-toggle');
