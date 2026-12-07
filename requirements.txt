@@ -9,3 +9,5 @@ nbclient==0.11.0
 ipykernel
 requests
 numba>=0.64,<1
+pymc==5.28.5
+pytensor==2.38.2
