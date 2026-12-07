@@ -63,7 +63,7 @@ results/strengthening/                     Earlier robustness and 40-dataset sim
 results/final_project/                     Earlier computational report, historical reference
 ```
 
-Earlier exploratory notebooks/scripts are historical references; their dates and estimates are not the combined final results. The code-inclusive submission PDF and group screencast remain separate deliverables.
+Earlier exploratory scripts and results are historical references; their dates and estimates are not the combined final results. The code-inclusive submission PDF and group screencast remain separate deliverables.
 
 ## Sources
 

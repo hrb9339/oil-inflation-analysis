@@ -84,13 +84,13 @@ for date in pd.to_datetime(['2000-01-01','2025-01-01','2026-10-01']):  # check t
 summary=panel.groupby('country').monthly.agg(['count','mean','median','std','min','max'])
 summary.to_csv(OUT/'inflation_summary.csv');display(summary.round(3))
 display(groups['USA'][['oil_usd','T','C']].describe().loc[['count','mean','50%','std','min','max']].round(3))
-fig,axes=plt.subplots(3,1,figsize=(11,3.6),sharex=True)
+fig,axes=plt.subplots(3,1,figsize=(11,3.2),sharex=True)
 for ax,col,label in zip(axes,['oil_usd','T','C'],['Brent USD/bbl','T: oil change/10','C: IGREA/100']):
     ax.plot(groups['USA'].date,groups['USA'][col],linewidth=.8);ax.set_ylabel(label);ax.grid(alpha=.2)
 full_period_axis(axes[-1]);axes[0].set_title('Shared global predictors (same for all four countries)')
 save_figure('global_predictors')
 # %%
-fig,axes=plt.subplots(2,4,figsize=(12,4.1))
+fig,axes=plt.subplots(2,4,figsize=(12,3.6))
 bins=np.linspace(panel.monthly.min()-.1,panel.monthly.max()+.1,35)
 for j,(iso,g) in enumerate(groups.items()):
     ax=axes[0,j];ax.plot(g.date,g.monthly,linewidth=.6);ax.axhline(0,color='grey',linewidth=.5)
@@ -100,7 +100,7 @@ axes[0,0].set_ylabel('Monthly inflation %');axes[1,0].set_ylabel('Density')
 fig.suptitle('Observed inflation over time (top) and its distribution (bottom)');save_figure('inflation_histories')
 seasonal=panel.groupby(['iso3','month']).monthly.mean().unstack(0)[list(COUNTRIES)]
 seasonal.to_csv(OUT/'descriptive_month_patterns.csv')
-seasonal.index=MONTHS;seasonal.plot(marker="o",figsize=(10,2.8));plt.axhline(0,color='grey',linewidth=.5)
+seasonal.index=MONTHS;seasonal.plot(marker="o",figsize=(10,2.4));plt.axhline(0,color='grey',linewidth=.5)
 plt.ylabel('Mean monthly inflation %');plt.title('Average inflation by calendar month');save_figure('calendar_patterns')
 # %% [markdown]
 # Mean monthly inflation ranges from 0.05% (Japan) to 0.22% (US). Each country has long tails: the late-2008 oil
@@ -201,14 +201,10 @@ fig.suptitle('Simulated data, Student-t model adjusting for C: posterior vs true
 # model can recover known parameters when its assumptions hold.
 #
 # ## 7. Fitting the real data
-# **Computational model.** The model above is sampled with a compiled (numba) Metropolis-within-Gibbs sampler,
-# `analysis/combined_sampler.py`, shown in the appendix:
-# (1) month intercepts, β and γ are drawn exactly from their Gaussian conditional distribution;
-# (2) Student-t errors are written as a Normal–Gamma mixture, so each month gets a precision weight drawn from a Gamma distribution;
-# (3) σ and φ are updated with Metropolis steps on a transformed scale;
-# (4) the two missing US outcomes are drawn from their exact Gaussian conditional distribution.
-# We run four chains per model and check every parameter with ArviZ's `az.summary`
-# (R-hat < 1.01, bulk and tail ESS > 400). Longer runs are started automatically if a check fails.
+# **Computational model** (code in the appendix): a compiled Metropolis-within-Gibbs sampler draws the month
+# intercepts, β and γ exactly from their Gaussian conditional; Student-t errors are a Normal–Gamma mixture with a
+# Gamma precision weight per month; σ and φ get Metropolis steps; the two missing US months get exact Gaussian draws.
+# Four chains per model; every parameter must pass `az.summary` checks (R-hat < 1.01, bulk/tail ESS > 400).
 # %%
 fits={};estimate_rows=[];diagnostic_tables=[]
 for iso,g in groups.items():
@@ -281,7 +277,7 @@ display(crosscheck.round(3))
 # %%
 analysis=quiet(run_combined)
 assert analysis['sampling_diagnostics'].sampling_pass.all()
-fig,axes=plt.subplots(2,2,figsize=(12,4.4),sharex=True)
+fig,axes=plt.subplots(2,2,figsize=(12,4.0),sharex=True)
 for ax,(iso,g) in zip(axes.flat,groups.items()):
     mu,rep=analysis['replicated'][(iso,'student')];dates=g.date.iloc[13:]
     ax.fill_between(dates,*np.quantile(rep[:,13:],[.025,.975],axis=0),alpha=.15,label='95% posterior predictive')
@@ -331,14 +327,9 @@ display(gains.set_index('iso3').round(3))
 # improves forecasts only slightly and uncertainly. The evidence supports a real but modest short-run association.
 #
 # ## 10. Future directions
-# 1. **Separate supply shocks from demand-driven price moves.** Kilian (2009) shows that oil supply and oil demand
-#    shocks affect the economy differently. Using identified supply-shock series as the treatment would bring the
-#    estimand closer to a causal effect than our nominal price change.
-# 2. **Add exchange rates.** Brent is priced in dollars, so currency movements change the local oil price for
-#    China, Japan and Canada. Converting oil prices to local currency may explain part of the cross-country differences.
-# 3. **Allow the effect to change over time.** β was smaller after 2020 than before. A time-varying coefficient
-#    (or a regime indicator) would show whether pass-through has weakened, for example with shifts in energy mix.
-# 4. **Pool the countries hierarchically.** Partial pooling of β across countries (and more economies) would
-#    share information while still allowing country differences.
-# 5. **Split the CPI into energy and core.** Estimating effects separately would show whether oil reaches
-#    inflation only through fuel or also through indirect costs.
+# 1. **Separate supply from demand shocks.** Kilian (2009) shows they act differently; identified supply-shock
+#    series as the treatment would bring the estimand closer to a causal effect.
+# 2. **Add exchange rates.** Brent is priced in dollars; local-currency oil prices may explain cross-country differences.
+# 3. **Let β change over time.** β fell after 2020; a time-varying coefficient would show whether pass-through weakened.
+# 4. **Pool countries hierarchically.** Partial pooling of β would share information but keep country differences.
+# 5. **Split CPI into energy and core**, to see whether oil reaches inflation only through fuel or also indirectly.

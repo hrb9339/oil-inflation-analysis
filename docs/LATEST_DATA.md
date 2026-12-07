@@ -17,11 +17,11 @@ Source URLs, retrieval timestamps and SHA-256 hashes are in [the current manifes
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/download_latest.py
-.\.venv\Scripts\python.exe -m analysis.latest_analysis
+.\.venv\Scripts\python.exe -m analysis.combined_analysis
 .\.venv\Scripts\python.exe scripts/build_notebook.py
 ```
 
-The download command deliberately refreshes current snapshots. Subsequent analysis and notebook execution use the saved inputs without network requests. The model cache is `.local-archive/latest-model-cache/`; its keys include model code, data, retained transitions, priors, sampler settings and Numba version. Results are in [results/latest](../results/latest/FINDINGS.md). After a future refresh, inspect the availability and missing-observation audits before interpreting new results.
+The download command deliberately refreshes current snapshots. Subsequent analysis and notebook execution use the saved inputs without network requests. The model cache is `.local-archive/combined-model-cache/`; its keys include model code, data, retained transitions, priors, sampler settings and Numba version. Results are in [results/combined_project](../results/combined_project/FINDINGS.md). After a future refresh, inspect the availability and missing-observation audits before interpreting new results.
 
 ## US CPI gap
 

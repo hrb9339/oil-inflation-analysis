@@ -1,16 +1,16 @@
 """Build and execute the notebook from the percent-format analysis source."""
 from pathlib import Path
 import argparse
+import re
 import nbformat
 from nbclient import NotebookClient
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--target', choices=['final', 'exploratory'], default='final')
 parser.add_argument('--kernel', default='oil-inflation')
 parser.add_argument('--build-only', action='store_true')
 args = parser.parse_args()
-filename = 'final_project' if args.target == 'final' else 'oil_inflation'
+filename = 'final_project'
 source = (root / 'analysis' / (filename + '.py')).read_text(encoding='utf-8')
 cells = []
 for part in source.split('# %%'):
@@ -22,40 +22,69 @@ for part in source.split('# %%'):
         cells.append(nbformat.v4.new_markdown_cell(text))
     else:
         cells.append(nbformat.v4.new_code_cell(part.strip()))
-# Include the numerical implementation so an exported notebook contains the model code.
-if args.target == 'exploratory':
-    cells[2:2] = [
-        nbformat.v4.new_markdown_cell('## Numerical model implementation\n\nShared by all four country fits; no pooling of observations.'),
-        nbformat.v4.new_code_cell((root / 'analysis/model.py').read_text(encoding='utf-8')),
-    ]
-else:
-    # Keep the PDF within the 20-page limit: list only the computational model itself
-    # (design matrix with index-encoded months, and the sampler). The rest is in the repository.
-    robust = (root / 'analysis/robust_model.py').read_text(encoding='utf-8')
-    design_source = robust[robust.index('MONTHS = '):robust.index('def point_loglik')].rstrip()
-    sampler_source = (root / 'analysis/combined_sampler.py').read_text(encoding='utf-8').rstrip()
-    # Docstrings repeat Section 7's explanation; drop them from the printed listing to save space.
-    import re
-    sampler_source = re.sub(r'^""".*?"""\n', '', sampler_source, count=1, flags=re.S)
-    design_source = re.sub(r'\n    """.*?"""', '', design_source, count=1, flags=re.S)
-    # Show the main sampler; the missing-month helper stays in the repository file.
-    start = sampler_source.index('@njit(cache=True)\ndef latent_conditional')
-    end = sampler_source.index('@njit(cache=True)\ndef draw_combined')
-    sampler_source = (sampler_source[:start] + '# latent_conditional(...): exact Gaussian update for the two missing US months,\n'
-                      '# listed in analysis/combined_sampler.py\n\n' + sampler_source[end:])
-    cells.append(nbformat.v4.new_markdown_cell(
-        '## Appendix. Computational model code\n\n'
-        'The design matrix (index-encoded month intercepts) and the sampler used for every fit above. '
-        'Data preparation, fitting wrappers and the evaluation suite are in `analysis/` in the repository.\n\n'
-        '### analysis/robust_model.py: design matrix\n\n```python\n' + design_source + '\n```\n\n'
-        '### analysis/combined_sampler.py: sampler\n\n```python\n' + sampler_source + '\n```',
-        metadata={'tags': ['implementation-appendix']}))
-    cells.append(nbformat.v4.new_markdown_cell(
-        '## Group participation summary\n\n'
-        '| Member | Contributions |\n|---|---|\n'
-        '| Sunidhi Suri (ss21743) | TODO |\n'
-        '| Omkar Gadute (org2029) | TODO |\n'
-        '| Hriday Badani (hrb9339) | TODO |'))
+# Keep the PDF within the 20-page limit: list the model code behind every estimate
+# (design matrix, fitting wrapper with its sampling checks, sampler). The rest is in the repository.
+robust = (root / 'analysis/robust_model.py').read_text(encoding='utf-8')
+design_source = robust[robust.index('MONTHS = '):robust.index('def point_loglik')].rstrip()
+design_source = re.sub(r'\n    """.*?"""', '', design_source, count=1, flags=re.S)
+combined = (root / 'analysis/combined_model.py').read_text(encoding='utf-8')
+fit_source = combined[combined.index('def fit_combined'):combined.index('def forecast_combined')].rstrip()
+# The results-cache bookkeeping (hashing inputs, loading saved draws) is not model code; summarise it in a comment.
+cache_start = fit_source.index('    h=hashlib.sha256')
+cache_end = fit_source.index('        if file.exists()')
+fit_source = (fit_source[:cache_start]
+              + '    seed=...  # derived from a hash of the inputs; results are cached in .local-archive/\n'
+              + '    for attempt,(warm,keep) in enumerate([(1200,2500),(2200,5500),(3500,11000)],1):\n'
+              + '        # longer runs are tried only if the R-hat/ESS checks fail\n'
+              + fit_source[cache_end:])
+load_start = fit_source.index('        if file.exists()')
+load_end = fit_source.index('            chains=np.array(')
+fit_source = fit_source[:load_start] + fit_source[load_end:]
+fit_source = fit_source.replace('            np.savez_compressed(file,chains=chains);table.to_csv(table_file,index=False)\n', '')
+fit_source = re.sub(r'\n( {12})', r'\n        ', fit_source)
+# Input guards and result packaging are not model code either; summarise them to keep within 20 pages.
+guard_start = fit_source.index('    if not np.isfinite(X).all()')
+guard_end = fit_source.index("    code={'ar1'")
+fit_source = (fit_source[:guard_start] + '    # (input checks: predictors and first 13 months observed, no calendar gaps)\n'
+              + fit_source[guard_end:])
+fit_source = (fit_source[:fit_source.index('    print(label')]
+              + '    return {...}  # draws, diagnostics, names, design matrix and settings')
+sampler_source = (root / 'analysis/combined_sampler.py').read_text(encoding='utf-8').rstrip()
+# Docstrings repeat Section 7's explanation; drop them from the printed listing to save space.
+sampler_source = re.sub(r'^""".*?"""\n', '', sampler_source, count=1, flags=re.S)
+sampler_source = sampler_source.replace('import numpy as np\nfrom numba import njit\n', '')
+# PDF exporters keep each code block on one page, so long listings are cut into blocks of at most
+# about 6 lines, only before statements at function-body level, to avoid half-empty pages.
+def blocks(code, limit=6):
+    out, current = [], []
+    for line in code.splitlines():
+        indent = len(line) - len(line.lstrip())
+        if len(current) >= limit and line.strip() and indent <= 4 and not line.lstrip().startswith((')', ']', '}')):
+            out.append(current); current = []
+        current.append(line)
+    out.append(current)
+    return '\n```\n```python\n'.join('\n'.join(b) for b in out)
+split = sampler_source.index('@njit(cache=True)\ndef draw_combined')
+latent_source, draw_source = sampler_source[:split].rstrip(), sampler_source[split:]
+design_source, fit_source, latent_source, draw_source = (
+    blocks(s) for s in (design_source, fit_source, latent_source, draw_source))
+appendix = [
+    '## Appendix. Computational model code\n\n'
+    'The model code behind every estimate above: the design matrix (index-encoded month intercepts), '
+    'the fitting wrapper with its R-hat/ESS checks, and the sampler. Data download and the evaluation '
+    'loops are in `analysis/`.\n\n'
+    '### analysis/robust_model.py: design matrix\n\n```python\n' + design_source + '\n```',
+    '### analysis/combined_model.py: fitting wrapper\n\n```python\n' + fit_source + '\n```',
+    '### analysis/combined_sampler.py: missing-month update\n\n```python\n' + latent_source + '\n```',
+    '### analysis/combined_sampler.py: sampler\n\n```python\n' + draw_source + '\n```',
+]
+cells += [nbformat.v4.new_markdown_cell(text, metadata={'tags': ['implementation-appendix']}) for text in appendix]
+cells.append(nbformat.v4.new_markdown_cell(
+    '## Group participation summary\n\n'
+    '| Member | Contributions |\n|---|---|\n'
+    '| Sunidhi Suri (ss21743) | TODO |\n'
+    '| Omkar Gadute (org2029) | TODO |\n'
+    '| Hriday Badani (hrb9339) | TODO |'))
 notebook = nbformat.v4.new_notebook(cells=cells, metadata={
     'kernelspec': {'display_name': 'Python (Oil Inflation Project)', 'language': 'python', 'name': args.kernel}
 })

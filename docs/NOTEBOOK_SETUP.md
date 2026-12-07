@@ -40,19 +40,13 @@ The report's source of truth is `analysis/final_project.py` in percent-cell form
 
 It writes `notebooks/final_project.ipynb` and development outputs in `results/final_project/`. All data come from saved, checksum-verified snapshots. No downloads occur during notebook execution. Editing generated notebook cells directly is convenient for experiments, but copy accepted changes back into the source before rebuilding, which replaces the notebook.
 
-To reproduce the earlier full exploratory analysis instead:
-
-```powershell
-.\.venv\Scripts\python.exe scripts/build_notebook.py --target exploratory
-```
-
-That run is slower and updates the existing exploratory results. `--build-only` builds notebook cells without executing them; `--kernel python3` selects another already configured kernel if required.
+`--build-only` builds notebook cells without executing them; `--kernel python3` selects another already configured kernel if required.
 
 ## Current progress
 
 **Current final notebook:** the main analysis uses January 2000–October 2026 with Bayesian integration of missing US monthly outcomes. Precompute with `.\.venv\Scripts\python.exe -m analysis.combined_analysis`; outputs are in `results/combined_project/`, caches in `.local-archive/combined-model-cache/`. See [COMBINED_NOTEBOOK.md](COMBINED_NOTEBOOK.md). The baseline/extension notes below describe retained historical implementations.
 
-The notebook includes the [current-release extension](LATEST_DATA.md), with saved monthly data through October 2026. To explicitly refresh its separately versioned inputs, use `.\.venv\Scripts\python.exe scripts/download_latest.py`; to precompute its 12 fits and recent evaluation, use `.\.venv\Scripts\python.exe -m analysis.latest_analysis`. Notebook execution itself makes no download requests. The extension handles the missing US CPI month explicitly and has its own `.local-archive/latest-model-cache/`.
+The notebook includes the [current-release extension](LATEST_DATA.md), with saved monthly data through October 2026. To explicitly refresh its separately versioned inputs, use `.\.venv\Scripts\python.exe scripts/download_latest.py`. Notebook execution itself makes no download requests. The missing US CPI months are handled inside the combined model.
 
 The final notebook also runs the five experiment families documented in [STRENGTHENING.md](STRENGTHENING.md). Precompute them with `.\.venv\Scripts\python.exe scripts/run_strengthening.py`. Their independent cache is `.local-archive/strengthening-cache/`; model code, data, settings and Numba backend version determine fit keys. Initial JIT compilation can take about a minute, followed by the experiment fits. Saved tables and plots are in `results/strengthening/`. Unchanged completed suites read saved results after verifying source/data signatures.
 
@@ -60,6 +54,6 @@ All nine computational report sections are implemented and executed: research qu
 
 The first clean run can take several minutes. Fits are cached under `.local-archive/final-model-cache/` using hashes of data, model source and sampler settings; unchanged rebuilds transparently reuse results. `results/final_project/fit_provenance.csv` records full-data cache keys, and `fit_manifest.csv` records precomputation diagnostics. `.venv\Scripts\python.exe scripts/fit_final_models.py` can precompute all fits. Independent numerical-density tests run with `.venv\Scripts\python.exe -m unittest discover -s tests -v`.
 
-Gaussian sigma is an innovation SD; Student-t sigma is a scale with SD sigma*sqrt(5/3). The Student-t initial residual has a variance-matched scaled-t distribution, not an asserted exact stationary t-AR marginal. The notebook appendix includes numerical/data source listings for code-inclusive export. The earlier exploratory notebook remains separate.
+Gaussian sigma is an innovation SD; Student-t sigma is a scale with SD sigma*sqrt(5/3). The Student-t initial residual has a variance-matched scaled-t distribution, not an asserted exact stationary t-AR marginal. The notebook appendix includes numerical/data source listings for code-inclusive export.
 
 The final deliverable will need a code-inclusive, 12-point PDF of at most 20 pages. Installing `nbconvert` does not install a TeX/browser PDF engine; PDF export and pagination will be configured when the report is complete. The proposal's separate renderer additionally needs `reportlab` and `pypdf`.
