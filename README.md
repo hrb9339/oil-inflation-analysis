@@ -44,9 +44,7 @@ python3.11 -m venv .venv
 Choose the **Python (Oil Inflation Project)** kernel and run all cells (about 15 minutes; PyMC runs faster
 with a C++ compiler installed). The notebook reads only the saved, hash-checked files in `data/raw/latest/`.
 
-`notebooks/final_project.py` is the same notebook in percent-cell format; `scripts/build_notebook.py`
-rebuilds and executes the `.ipynb` from it. `scripts/download_latest.py` deliberately fetches newer data
-releases.
+`scripts/download_latest.py` deliberately fetches newer data releases.
 
 ## Sources
 
